@@ -29,10 +29,7 @@ set -- /usr/bin/dupeguru \
        /usr/lib/libQt5Gui.so* \
        /usr/lib/libQt5Widgets.so* \
        /usr/lib/libQt5DBus.so* \
-       /usr/lib/libQt5XcbQpa.so* \
-       /usr/share/dupeguru/core/pe/_block*.so \
-       /usr/share/dupeguru/core/pe/_cache*.so \
-       /usr/share/dupeguru/qt/pe/_block_qt*.so
+       /usr/lib/libQt5XcbQpa.so*
 
 for f in \
 	"$PY_SITE"/PyQt5/QtCore.abi3.so \
@@ -74,7 +71,9 @@ find "$SITE_DEPLOYED/PyQt5" -type f \
 	\( -name '*.pyi' -o -name '*.pyc' -o -name 'py.typed' \) -delete
 
 # Keep only the Python packages needed at runtime, dropping pip, setuptools and
-# their dependencies that were only present to fetch/build dupeGuru.
+# their dependencies that were only present to fetch/build dupeGuru. Keep
+# dist-info metadata because semantic_version reads its version via
+# importlib.metadata.
 find "$SITE_DEPLOYED" -mindepth 1 -maxdepth 1 \
 	! -name PyQt5 \
 	! -name distro \
@@ -85,6 +84,7 @@ find "$SITE_DEPLOYED" -mindepth 1 -maxdepth 1 \
 	! -name semantic_version \
 	! -name send2trash \
 	! -name xxhash \
+	! -name '*.dist-info' \
 	-exec rm -rf {} +
 
 rm -rf "$PY_LIB_DEPLOYED"/ensurepip "$PY_LIB_DEPLOYED"/tkinter
@@ -113,6 +113,7 @@ test -d "$SITE_DEPLOYED/distro"
 test -d "$SITE_DEPLOYED/mutagen"
 test -d "$SITE_DEPLOYED/semantic_version"
 test -d "$SITE_DEPLOYED/send2trash"
+find "$SITE_DEPLOYED" -maxdepth 1 -name '*semantic_version*.dist-info' | grep -q .
 ls "$SITE_DEPLOYED"/xxhash/*.so >/dev/null
 ls "$PY_LIB_DEPLOYED"/lib-dynload/_ssl*.so >/dev/null
 ls "$PY_LIB_DEPLOYED"/lib-dynload/_hashlib*.so >/dev/null
